@@ -11,7 +11,7 @@ The skill consists of two primary Python scripts:
 ## 🛠 Requirements
 
 - **Python 3.10+**
-- **Virtual Environment** (recommended)
+- **uv** (highly recommended for package management and execution)
 - **Libraries**: `requests`, `python-dotenv`
 
 ## ⚙️ Configuration
@@ -29,6 +29,21 @@ KT_PASSWORD=your_password
 
 Logs in the user and downloads daily records.
 
+**Using uv (Recommended):**
+```bash
+# Run downloader directly (uv handles dependencies automatically)
+uv run kt_downloader.py --days 7
+```
+
+**Standard Python:**
+```bash
+# Install dependencies
+pip install -r requirements.txt
+
+# Run downloader
+python3 kt_downloader.py --days 7
+```
+
 **Parameters:**
 - `--days <number>`: Number of days to go back (including today). Default: 1.
 - `--date <YYYY-MM-DD>`: Download data for a specific date only.
@@ -41,36 +56,34 @@ Logs in the user and downloads daily records.
 **Examples:**
 ```bash
 # Download the last 7 days of data
-python3 kt_downloader.py --days 7
+uv run kt_downloader.py --days 7
 
 # Download a specific date for a specific user into a custom directory
-python3 kt_downloader.py --date 2026-02-22 --email "user@example.com" --password "secret" --output-dir "reports/user1"
+uv run kt_downloader.py --date 2026-02-22 --email "user@example.com" --password "secret" --output-dir "reports/user1"
 ```
 
 ### 2. Data Summarization (`kt_summarizer.py`)
 
 Analyzes generated MD files and calculates averages and totals.
 
-**Parameters:**
-- `files`: One or more file paths or directories containing MD files.
-- `--lang <sk|cs|en>`: Language of the source MD files to ensure correct parsing. Default: `sk`.
-
-**Examples:**
+**Using uv:**
 ```bash
-# Summarize all files in the default directory
-python3 kt_summarizer.py foods/
+uv run kt_summarizer.py foods/
+```
 
-# Summarize English reports from a custom directory
-python3 kt_summarizer.py reports/user1/ --lang en
+**Standard Python:**
+```bash
+python3 kt_summarizer.py foods/
 ```
 
 ## 🤖 Instructions for Agents (OpenClaw / ClawHub)
 
 This skill is designed for multi-agent environments. To prevent collisions:
 
-1.  **Credential Isolation**: Always use `--email` and `--password` flags when calling `kt_downloader.py` to avoid shared state in `.env`.
-2.  **Unique Output Paths**: Assign a unique `--output-dir` for each user or session (e.g., `tmp/user_123`).
-3.  **Language Consistency**: Ensure the `--lang` parameter in `kt_summarizer.py` matches the one used during extraction.
+1.  **Execution with uv**: Prefer using `uv run <script>` as it ensures a clean execution environment.
+2.  **Credential Isolation**: Always use `--email` and `--password` flags when calling `kt_downloader.py` to avoid shared state in `.env`.
+3.  **Unique Output Paths**: Assign a unique `--output-dir` for each user or session (e.g., `tmp/user_123`).
+4.  **Language Consistency**: Ensure the `--lang` parameter in `kt_summarizer.py` matches the one used during extraction.
 
 ### 🔍 Terms Mapping (SK/CS to EN)
 Use this mapping to interpret localized reports:
