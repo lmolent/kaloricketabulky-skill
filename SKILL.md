@@ -76,6 +76,19 @@ uv run kt_summarizer.py foods/
 python3 kt_summarizer.py foods/
 ```
 
+**Parameters:**
+- `files/dirs`: List of Markdown files or directories containing them.
+- `--lang <sk|cs|en>`: Language of the source Markdown files (must match extraction language). Default: `sk`.
+
+**Examples:**
+```bash
+# Summarize all files in the 'foods' directory
+uv run kt_summarizer.py foods/
+
+# Summarize specific files in English
+uv run kt_summarizer.py 2026-02-22.md 2026-02-23.md --lang en
+```
+
 ## 🤖 Instructions for Agents (OpenClaw / ClawHub)
 
 This skill is designed for multi-agent environments. To prevent collisions:
