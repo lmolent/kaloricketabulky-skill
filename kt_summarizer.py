@@ -1,3 +1,7 @@
+# /// script
+# dependencies = []
+# ///
+
 import re
 import argparse
 import os

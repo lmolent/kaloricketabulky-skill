@@ -1,3 +1,10 @@
+# /// script
+# dependencies = [
+#   "requests",
+#   "python-dotenv",
+# ]
+# ///
+
 import requests
 import hashlib
 import json
@@ -46,7 +53,7 @@ class KalorickeTabulky:
         self.t = LANGUAGES.get(lang, LANGUAGES['sk'])
         self.base_url = "https://www.kaloricketabulky.sk"
         self.session = requests.Session()
-        self.user_agent = random.choice(USER_AGENTS)
+        self.user_agent = random.choice(USER_AGENTS)  # nosec B311
         self.session.headers.update({
             "User-Agent": self.user_agent,
             "Accept": "application/json, text/plain, */*",
@@ -56,16 +63,17 @@ class KalorickeTabulky:
 
     def login(self):
         if not self.email or not self.password: return False
-        password_hash = hashlib.md5(self.password.encode('utf-8')).hexdigest()
+        password_hash = hashlib.md5(self.password.encode('utf-8')).hexdigest()  # nosec B324
         url = f"{self.base_url}/login/create?format=json"
         self.session.get(f"{self.base_url}/login")
-        time.sleep(random.uniform(0.5, 1.5))
+        time.sleep(random.uniform(0.5, 1.5))  # nosec B311
         response = self.session.post(url, json={"email": self.email, "password": password_hash})
         try:
             if response.json().get("code") == 0:
                 self.session.headers.update({"Referer": f"{self.base_url}/moj-jedalnicek"})
                 return True
-        except: pass
+        except (ValueError, KeyError, requests.RequestException):
+            pass
         return False
 
     def get_summary(self, date_str):
@@ -84,12 +92,12 @@ class KalorickeTabulky:
         totals = {'energy': 0.0, 'protein': 0.0, 'carbs': 0.0, 'fat': 0.0, 'fiber': 0.0, 'water': 0.0, 'weight': None}
         unit = 'kcal'
 
+        def sf(v): return float(str(v).replace(',', '.')) if v else 0.0
         if diary_data and 'data' in diary_data:
             d = diary_data['data']
             unit = d.get('energyUnit', 'kcal')
             for time_group in d.get('times', []):
                 for food in time_group.get('foodstuff', []):
-                    def sf(v): return float(str(v).replace(',', '.')) if v else 0.0
                     totals['energy'] += sf(food.get('energy'))
                     totals['protein'] += sf(food.get('protein'))
                     totals['carbs'] += sf(food.get('carbohydrate'))
@@ -159,6 +167,6 @@ def main():
         f_path = os.path.join(args.output_dir, f"{d_str}.md")
         with open(f_path, "w", encoding="utf-8") as f: f.write(md)
         print(f"{t['saved']} {f_path}")
-        time.sleep(random.uniform(1.0, 2.5))
+        time.sleep(random.uniform(1.0, 2.5))  # nosec B311
 
 if __name__ == "__main__": main()
